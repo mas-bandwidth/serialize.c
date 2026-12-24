@@ -33,10 +33,14 @@
     The core surface: bits, bool, int, the fixed-width helpers, int64, float,
     double, compressed_float, align, bytes, string and every int_relative
     tier. 73 bytes.
+
+    Format 2.1 made each bounded int_relative tier a bit narrower: the twelve
+    bytes from the first int_relative on changed, and nothing before them. The
+    new bytes are the C++ library's, from diff_cpp.cpp against its v2.3.0.
 */
 #define SERIALIZE_GOLDEN_CORE \
     "4d85aed577df77df56eff7e6d5c4b3a291809a8da71b59b41f9280aaaaaaaaaaaaaa7f96" \
-    "010203faff1374686520717569636b2062726f776e20666f78151b9c00a08200e047e801" \
+    "010203faff1374686520717569636b2062726f776e20666f78950e2d007410007e841e00" \
     "00"
 
 /*

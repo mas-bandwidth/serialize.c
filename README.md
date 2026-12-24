@@ -22,7 +22,7 @@ A bitpacking serialization library for **C**. Wire compatible with the
 [moo](https://github.com/mas-bandwidth/serialize.moo) ports — the same values
 produce the same bytes in all fifteen, so a stream written by one reads in any
 other. The wire is specified by [STANDARD.md](STANDARD.md), vendored here
-verbatim; this release implements **format version 2.0**.
+verbatim; this release implements **format version 2.1**.
 
 If you would rather not write serialize functions by hand,
 [Schema](https://github.com/mas-bandwidth/schema) generates them for C and
@@ -46,6 +46,21 @@ serialize_write_flush( &stream );
 
 serialize_int64_t bytes = serialize_write_bytes_processed( &stream );
 ```
+
+### Format 2.1
+
+Release **2.2.0** carries format 2.1 (2026-12-24). **One operation changed on the
+wire, `int_relative`.** Its five bounded tiers now hold exactly 4, 16, 256, 4096
+and 65536 values (differences 2 to 5, 6 to 21, 22 to 277, 278 to 4373 and 4374 to
+69909), so their payloads are 2, 4, 8, 12 and 16 bits, each one bit less than in
+format 2.0. The absolute tier now starts at a difference of 69910.
+
+**A 2.1 endpoint and a 2.0 endpoint do not interoperate through `int_relative`**:
+each misreads the other's field, usually accepting a wrong value, and reads what
+follows from the wrong bit. Upgrade both ends together. Every other operation
+keeps its exact bytes, so a protocol that never uses `int_relative` is
+unaffected. No function signature changed. (Library release 2.1.0, below, is not
+format 2.1: it carried format 2.0.)
 
 ### Format 2.0
 
@@ -542,7 +557,7 @@ the language can target C:
   including the absolute one, whose 32 raw bits are read unsigned. There is no
   wrapping sequence number here and no truncation to a signed type: a stream
   that would reconstruct past the top of the domain is refused, not wrapped.
-  The absolute tier is canonical: carrying a difference of 69914 or less, one
+  The absolute tier is canonical: carrying a difference of 69909 or less, one
   a bounded tier would have taken, it is refused as `non_canonical`.
 - the measure stream, with **one operation per write operation** — including
   `int_relative` and `string`, whose widths depend on the value and so cannot

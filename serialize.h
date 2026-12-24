@@ -1,5 +1,5 @@
 /*
-    serialize.c 2.1.2 — a bitpacking serializer for C
+    serialize.c 2.2.0 — a bitpacking serializer for C
 
     Wire compatible with the C++, C#, Dart, Elixir, Go, Java, JavaScript, Rust,
     Lua, Luau, Squirrel, Goose, Lobster and moo ports: the same schema produces
@@ -173,9 +173,9 @@
    --------------------------------------------------------------------------- */
 
 #define SERIALIZE_VERSION_MAJOR 2
-#define SERIALIZE_VERSION_MINOR 1
-#define SERIALIZE_VERSION_PATCH 2
-#define SERIALIZE_VERSION "2.1.2"
+#define SERIALIZE_VERSION_MINOR 2
+#define SERIALIZE_VERSION_PATCH 0
+#define SERIALIZE_VERSION "2.2.0"
 
 /* ---------------------------------------------------------------------------
    configuration
@@ -2762,34 +2762,34 @@ SERIALIZE_INLINE int serialize_write_int_relative( serialize_write_stream_t * st
     if ( !serialize_write_bool( stream, difference == 1 ) ) return 0;
     if ( difference == 1 ) return 1;
 
-    if ( !serialize_write_bool( stream, difference <= 6 ) ) return 0;
-    if ( difference <= 6 )
+    if ( !serialize_write_bool( stream, difference <= 5 ) ) return 0;
+    if ( difference <= 5 )
     {
-        return serialize_write_int( stream, (serialize_int32_t) difference, 2, 6 );
+        return serialize_write_int( stream, (serialize_int32_t) difference, 2, 5 );
     }
 
-    if ( !serialize_write_bool( stream, difference <= 23 ) ) return 0;
-    if ( difference <= 23 )
+    if ( !serialize_write_bool( stream, difference <= 21 ) ) return 0;
+    if ( difference <= 21 )
     {
-        return serialize_write_int( stream, (serialize_int32_t) difference, 7, 23 );
+        return serialize_write_int( stream, (serialize_int32_t) difference, 6, 21 );
     }
 
-    if ( !serialize_write_bool( stream, difference <= 280 ) ) return 0;
-    if ( difference <= 280 )
+    if ( !serialize_write_bool( stream, difference <= 277 ) ) return 0;
+    if ( difference <= 277 )
     {
-        return serialize_write_int( stream, (serialize_int32_t) difference, 24, 280 );
+        return serialize_write_int( stream, (serialize_int32_t) difference, 22, 277 );
     }
 
-    if ( !serialize_write_bool( stream, difference <= 4377 ) ) return 0;
-    if ( difference <= 4377 )
+    if ( !serialize_write_bool( stream, difference <= 4373 ) ) return 0;
+    if ( difference <= 4373 )
     {
-        return serialize_write_int( stream, (serialize_int32_t) difference, 281, 4377 );
+        return serialize_write_int( stream, (serialize_int32_t) difference, 278, 4373 );
     }
 
-    if ( !serialize_write_bool( stream, difference <= 69914 ) ) return 0;
-    if ( difference <= 69914 )
+    if ( !serialize_write_bool( stream, difference <= 69909 ) ) return 0;
+    if ( difference <= 69909 )
     {
-        return serialize_write_int( stream, (serialize_int32_t) difference, 4378, 69914 );
+        return serialize_write_int( stream, (serialize_int32_t) difference, 4374, 69909 );
     }
 
     /*
@@ -2830,7 +2830,7 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
     /*
         Every tier reconstructs into ONE unsigned local and leaves the checking
         to the shared tail. The width cannot wrap: previous is at most
-        2^31 - 1 and the widest tier's difference is 69914, so the sum is
+        2^31 - 1 and the widest tier's difference is 69909, so the sum is
         always below 2^32 and the reconstruction is exact — which is what lets
         the tail compare it against the domain rather than against whatever a
         wrapped signed sum happened to produce.
@@ -2847,7 +2847,7 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
         if ( !serialize_read_bool( stream, &flag ) ) return 0;
         if ( flag )
         {
-            if ( !serialize_read_int( stream, &difference, 2, 6 ) ) return 0;
+            if ( !serialize_read_int( stream, &difference, 2, 5 ) ) return 0;
             reconstructed = (serialize_uint32_t) previous + (serialize_uint32_t) difference;
             break;
         }
@@ -2855,7 +2855,7 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
         if ( !serialize_read_bool( stream, &flag ) ) return 0;
         if ( flag )
         {
-            if ( !serialize_read_int( stream, &difference, 7, 23 ) ) return 0;
+            if ( !serialize_read_int( stream, &difference, 6, 21 ) ) return 0;
             reconstructed = (serialize_uint32_t) previous + (serialize_uint32_t) difference;
             break;
         }
@@ -2863,7 +2863,7 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
         if ( !serialize_read_bool( stream, &flag ) ) return 0;
         if ( flag )
         {
-            if ( !serialize_read_int( stream, &difference, 24, 280 ) ) return 0;
+            if ( !serialize_read_int( stream, &difference, 22, 277 ) ) return 0;
             reconstructed = (serialize_uint32_t) previous + (serialize_uint32_t) difference;
             break;
         }
@@ -2871,7 +2871,7 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
         if ( !serialize_read_bool( stream, &flag ) ) return 0;
         if ( flag )
         {
-            if ( !serialize_read_int( stream, &difference, 281, 4377 ) ) return 0;
+            if ( !serialize_read_int( stream, &difference, 278, 4373 ) ) return 0;
             reconstructed = (serialize_uint32_t) previous + (serialize_uint32_t) difference;
             break;
         }
@@ -2879,7 +2879,7 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
         if ( !serialize_read_bool( stream, &flag ) ) return 0;
         if ( flag )
         {
-            if ( !serialize_read_int( stream, &difference, 4378, 69914 ) ) return 0;
+            if ( !serialize_read_int( stream, &difference, 4374, 69909 ) ) return 0;
             reconstructed = (serialize_uint32_t) previous + (serialize_uint32_t) difference;
             break;
         }
@@ -2914,14 +2914,14 @@ SERIALIZE_INLINE int serialize_read_int_relative( serialize_read_stream_t * stre
     /*
         The absolute tier is canonical too (STANDARD.md, int_relative, format
         2.0). A writer takes the first tier the difference fits, so an
-        absolute tier carrying a difference of 69914 or less -- one a bounded
+        absolute tier carrying a difference of 69909 or less -- one a bounded
         tier would have taken -- is a second encoding of that value, refused
         as non_canonical. AFTER the domain and ordering rule, which decides
         first: a current outside the domain is value_out_of_range whatever
         its difference. Both ends are in the domain and current is above
         previous here, so the unsigned difference is exact and cannot wrap.
     */
-    if ( absolute && reconstructed - (serialize_uint32_t) previous <= 69914u )
+    if ( absolute && reconstructed - (serialize_uint32_t) previous <= 69909u )
     {
         return serialize_read_fail( stream, SERIALIZE_REFUSAL_NON_CANONICAL );
     }
@@ -3865,37 +3865,37 @@ SERIALIZE_INLINE int serialize_measure_int_relative( serialize_measure_stream_t 
     }
 
     stream->bits_written += 1;
-    if ( difference <= 6 )
+    if ( difference <= 5 )
     {
-        stream->bits_written += serialize_bits_required( 2, 6 );
+        stream->bits_written += serialize_bits_required( 2, 5 );
         return 1;
     }
 
     stream->bits_written += 1;
-    if ( difference <= 23 )
+    if ( difference <= 21 )
     {
-        stream->bits_written += serialize_bits_required( 7, 23 );
+        stream->bits_written += serialize_bits_required( 6, 21 );
         return 1;
     }
 
     stream->bits_written += 1;
-    if ( difference <= 280 )
+    if ( difference <= 277 )
     {
-        stream->bits_written += serialize_bits_required( 24, 280 );
+        stream->bits_written += serialize_bits_required( 22, 277 );
         return 1;
     }
 
     stream->bits_written += 1;
-    if ( difference <= 4377 )
+    if ( difference <= 4373 )
     {
-        stream->bits_written += serialize_bits_required( 281, 4377 );
+        stream->bits_written += serialize_bits_required( 278, 4373 );
         return 1;
     }
 
     stream->bits_written += 1;
-    if ( difference <= 69914 )
+    if ( difference <= 69909 )
     {
-        stream->bits_written += serialize_bits_required( 4378, 69914 );
+        stream->bits_written += serialize_bits_required( 4374, 69909 );
         return 1;
     }
 
