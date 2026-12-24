@@ -895,10 +895,10 @@ int main( void )
 #endif
     }
 
-    /* ---- every int_relative tier, including the 4378..69914 one that
+    /* ---- every int_relative tier, including the 4374..69909 one that
             STANDARD.md omitted ---- */
     {
-        static const serialize_int32_t deltas[] = { 1, 2, 6, 7, 23, 24, 280, 281, 4377, 4378, 69914, 69915, 1000000 };
+        static const serialize_int32_t deltas[] = { 1, 2, 5, 6, 21, 22, 277, 278, 4373, 4374, 69909, 69910, 1000000 };
         int i;
         for ( i = 0; i < (int) ( sizeof( deltas ) / sizeof( deltas[0] ) ); i++ )
         {
@@ -911,6 +911,39 @@ int main( void )
             CHECK( serialize_read_int_relative( &r, 1000, &got ) );
             CHECK( got == 1000 + deltas[i] );
         }
+    }
+
+    /* ---- each bounded int_relative tier holds exactly a power of two values
+            (format 2.1), so every difference up to the first absolute one
+            costs exactly its tier's width, on the write and the measure, and
+            round trips. One value too many costs that tier a bit (format 2.0
+            did, in all five) and one too few moves its neighbour, so either
+            goes red here. ---- */
+    {
+        static const struct { serialize_int32_t last; int bits; } tiers[] =
+        {
+            { 1, 1 }, { 5, 4 }, { 21, 7 }, { 277, 12 }, { 4373, 17 }, { 69909, 22 }, { 69910, 38 }
+        };
+        serialize_int32_t difference;
+        int tier = 0;
+        int wrong = 0;
+        for ( difference = 1; difference <= 69910; difference++ )
+        {
+            serialize_measure_stream_t m;
+            serialize_int32_t got = 0;
+            if ( difference > tiers[tier].last ) tier++;
+            serialize_write_stream_init( &w, buffer, 8 );
+            if ( !serialize_write_int_relative( &w, 1000, 1000 + difference ) ) wrong++;
+            serialize_write_flush( &w );
+            if ( serialize_write_error( &w ) || serialize_write_bits_processed( &w ) != tiers[tier].bits ) wrong++;
+            serialize_measure_stream_init( &m );
+            if ( !serialize_measure_int_relative( &m, 1000, 1000 + difference ) ) wrong++;
+            if ( serialize_measure_bits_processed( &m ) != tiers[tier].bits ) wrong++;
+            serialize_read_stream_init( &r, buffer, (int) serialize_write_bytes_processed( &w ) );
+            if ( !serialize_read_int_relative( &r, 1000, &got ) || got != 1000 + difference || !serialize_read_end( &r ) ) wrong++;
+        }
+        CHECK( wrong == 0 );
+        CHECK( tier == 6 );
     }
 
     /* ---- the read path must REJECT, not clamp ---- */
@@ -1345,7 +1378,7 @@ int main( void )
 
         /* every int_relative tier, including the raw fallback */
         {
-            static const serialize_int32_t deltas[] = { 1, 2, 6, 7, 23, 24, 280, 281, 4377, 4378, 69914, 69915, 1000000 };
+            static const serialize_int32_t deltas[] = { 1, 2, 5, 6, 21, 22, 277, 278, 4373, 4374, 69909, 69910, 1000000 };
             for ( i = 0; i < (int) ( sizeof( deltas ) / sizeof( deltas[0] ) ); i++ )
             {
                 MEASURED( serialize_write_int_relative( &w, 1000, 1000 + deltas[i] ),
@@ -1372,11 +1405,11 @@ int main( void )
         CHECK( !serialize_write_error( &w ) );
         /* never below the write -- the guarantee a fits-check depends on --
            and above it by exactly the three aligns' worst-case surplus:
-           the standalone align lands at bit 32 and pads 0 (surplus 7), the
-           bytes align likewise (surplus 7), the string align lands at bit
-           62 and pads 2 (surplus 5). 7 + 7 + 5 = 19 bits over. */
+           the standalone align lands at bit 31 and pads 1 (surplus 6), the
+           bytes align at bit 32 pads 0 (surplus 7), the string align lands at
+           bit 62 and pads 2 (surplus 5). 6 + 7 + 5 = 18 bits over. */
         CHECK( serialize_measure_bits_processed( &m ) >= serialize_write_bits_processed( &w ) );
-        CHECK( serialize_measure_bits_processed( &m ) == serialize_write_bits_processed( &w ) + 19 );
+        CHECK( serialize_measure_bits_processed( &m ) == serialize_write_bits_processed( &w ) + 18 );
         CHECK( serialize_measure_bytes_processed( &m ) >= serialize_write_bytes_processed( &w ) );
 
         /* measure carries the writer's contracts as debug asserts and
@@ -2050,8 +2083,8 @@ int main( void )
             static const struct { serialize_int32_t previous; serialize_uint32_t current; serialize_refusal_t expected; } cases[] =
             {
                 { 100, 101, SERIALIZE_REFUSAL_NON_CANONICAL },                      /* the one-bit tier's difference */
-                { 100, 100 + 69914, SERIALIZE_REFUSAL_NON_CANONICAL },              /* the last bounded tier's top */
-                { 100, 100 + 69915, SERIALIZE_REFUSAL_NONE },                       /* the first difference only absolute carries */
+                { 100, 100 + 69909, SERIALIZE_REFUSAL_NON_CANONICAL },              /* the last bounded tier's top */
+                { 100, 100 + 69910, SERIALIZE_REFUSAL_NONE },                       /* the first difference only absolute carries */
                 { 100, 100, SERIALIZE_REFUSAL_VALUE_OUT_OF_RANGE },                 /* not increasing: the domain rule first */
                 { 2147483647 - 5, 2147483648UL, SERIALIZE_REFUSAL_VALUE_OUT_OF_RANGE } /* outside the domain, though the difference is small */
             };

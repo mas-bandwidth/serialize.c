@@ -106,8 +106,8 @@ static const sabotage_t sabotages[] =
 
     /* current is above previous here, so it is never zero */
     { "int-relative-canonical", "the absolute tier refuses a difference a bounded tier carries", 0,
-      "    if ( absolute && reconstructed - (serialize_uint32_t) previous <= 69914u )",
-      "    if ( absolute && reconstructed - (serialize_uint32_t) previous <= 69914u && reconstructed == 0u ) /* NEGATIVE CONTROL: this rule is deleted on purpose */", "serialize.h" },
+      "    if ( absolute && reconstructed - (serialize_uint32_t) previous <= 69909u )",
+      "    if ( absolute && reconstructed - (serialize_uint32_t) previous <= 69909u && reconstructed == 0u ) /* NEGATIVE CONTROL: this rule is deleted on purpose */", "serialize.h" },
 
     { "string-embedded-nul", "a string read refuses a zero byte among its payload", 0,
       "            if ( string[i] == '\\0' )",

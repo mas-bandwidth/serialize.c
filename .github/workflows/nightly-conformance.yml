@@ -1,4 +1,4 @@
-# THIS PORT AGAINST THE CURRENT C++ REFERENCE, every night, on our own fleet.
+# THIS PORT AGAINST THE CURRENT C++ REFERENCE, every night.
 #
 # CI on every push holds conformance/ and conformance-controls/ to upstream
 # by diff, and runs this port's reader, writer and measure over the copy it
@@ -45,15 +45,14 @@ permissions:
 jobs:
   conformance:
     name: conformance against mas-bandwidth/serialize main
-    runs-on: [self-hosted, Linux, X64, nightly]
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
 
-      # cmake comes in with the job, never from the machine: a fleet runner is
-      # shared, and a nightly that installs into it leaves state behind. The C
-      # and C++ compilers are the machine's, and a runner without them is said
-      # by name rather than failing somewhere inside cmake.
+      # cmake comes in with the job at a pinned action. The C and C++ compilers
+      # are the image's, and an image without them is said by name rather than
+      # failing somewhere inside cmake.
       - uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3   # v2.2.0
 
       - name: Runner and toolchain

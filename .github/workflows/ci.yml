@@ -204,10 +204,12 @@ jobs:
           # v2.0.0 is the floor (format 2.0 removed wstring and added end, and
           # diff2_cpp.cpp's wide sequence carries an end and no wide string,
           # so against a 1.x header it neither compiles nor matches the pin).
+          # v2.3.0 is the floor for int_relative: format 2.1 narrowed its bounded
+          # tiers, so an older header disagrees with the pinned core vector.
           # SERIALIZE_TAG is the family pin described above the job; which
           # release is newest is whatever the gh command there prints, not a
           # fact kept in this file.
-          SERIALIZE_TAG: v2.1.3
+          SERIALIZE_TAG: v2.3.0
         run: git clone --quiet --depth 1 --branch "$SERIALIZE_TAG" https://github.com/mas-bandwidth/serialize.git ../serialize
       - name: Compare
         run: make diff
